@@ -81,9 +81,22 @@ async function saveRoomMonsters(list: ParsedMonster[]) {
   });
 }
 
-// Инициализация интерфейса
+// Инициализация интерфейса (только для GM)
 OBR.onReady(async () => {
   const app = document.querySelector<HTMLDivElement>("#app")!;
+
+  // Проверяем роль текущего пользователя
+  const role = await OBR.player.getRole();
+  if (role !== "GM") {
+    app.innerHTML = `
+      <div style="padding: 16px; font-family: sans-serif; color: #94a3b8; background: #1e293b; min-height: 100vh; box-sizing: border-box; text-align: center;">
+        Этот инструмент доступен только мастеру (GM).
+      </div>
+    `;
+    // Принудительно закрываем окно плагина, если игрок попытался его открыть
+    await OBR.action.close();
+    return;
+  }
 
   app.innerHTML = `
     <div style="padding: 12px; font-family: sans-serif; color: #f1f5f9; background: #1e293b; min-height: 100vh; box-sizing: border-box;">
