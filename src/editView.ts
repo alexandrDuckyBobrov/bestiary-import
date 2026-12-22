@@ -44,13 +44,18 @@ export function renderEditView(
         <option value="4" ${monster.gridSize === 4 ? "selected" : ""}>4x4 (Громадный)</option>
       </select>
 
-      <label style="${STYLES.label}">Ссылка на картинку токена</label>
-      <input id="edit-img-url" type="text" value="${isDataUrl ? "" : monster.tokenUrl}" placeholder="https://... или файл ниже" style="${STYLES.input} margin-bottom: 6px;" />
+      <label style="${STYLES.label}">Картинка токена</label>
+      <input id="edit-img-url" type="text" value="${isDataUrl ? "" : monster.tokenUrl}" placeholder="https://... или выберите ниже" style="${STYLES.input} margin-bottom: 6px;" />
 
-      <label style="display: block; margin-bottom: 10px; cursor: pointer; background: #334155; padding: 6px; border-radius: 4px; text-align: center;">
-        📁 Загрузить картинку с ПК
-        <input id="edit-img-file" type="file" accept="image/*" style="display: none;" />
-      </label>
+      <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+        <button id="obr-library-btn" type="button" style="flex: 1; background: #6366f1; color: white; border: none; padding: 6px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold;">
+          🦉 Библиотека OBR
+        </button>
+        <label style="flex: 1; cursor: pointer; background: #334155; padding: 6px; border-radius: 4px; text-align: center; font-size: 11px;">
+          📁 С компьютера
+          <input id="edit-img-file" type="file" accept="image/*" style="display: none;" />
+        </label>
+      </div>
 
       <button id="save-edit-btn" style="${STYLES.btnPrimary} width: 100%; padding: 8px;">
         Сохранить карточку
@@ -62,7 +67,24 @@ export function renderEditView(
 
   const imgUrlInput = document.getElementById("edit-img-url") as HTMLInputElement;
   const imgFileInput = document.getElementById("edit-img-file") as HTMLInputElement;
+  const obrLibraryBtn = document.getElementById("obr-library-btn") as HTMLButtonElement;
 
+  // Выбор токена напрямую из облачной библиотеки Owlbear Rodeo
+  obrLibraryBtn.addEventListener("click", async () => {
+    try {
+      const images = await OBR.assets.downloadImages(false);
+      if (images && images.length > 0) {
+        const selected = images[0];
+        imgUrlInput.value = selected.image.url;
+        uploadedDataUrl = null;
+        OBR.notification.show(`Выбран токен: ${selected.name}`);
+      }
+    } catch (err) {
+      console.error("Ошибка выбора из библиотеки OBR:", err);
+    }
+  });
+
+  // Загрузка с компьютера
   imgFileInput.addEventListener("change", async (e) => {
     const files = (e.target as HTMLInputElement).files;
     const file = files ? files[0] : null;
