@@ -1,12 +1,12 @@
 {
-  "name": "Мой первый плагин",
-  "version": "0.1",
+  "name": "TTG Club Бестиарий",
+  "version": "1.0.0",
   "manifest_version": 1,
   "action": {
-    "title": "Открыть плагин",
-    "icon": "/icon.svg",
-    "popover": "/",
+    "title": "Импорт с TTG Club",
+    "icon": "./icon.svg",
+    "popover": "./",
     "height": 400,
-    "width": 300
+    "width": 320
   }
 }
