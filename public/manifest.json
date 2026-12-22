@@ -1,11 +1,11 @@
 {
   "name": "TTG Club Бестиарий",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "manifest_version": 1,
   "action": {
     "title": "Импорт с TTG Club",
-    "icon": "https://alexandrduckybobrov.github.io/bestiary-import/icon.svg",
-    "popover": "https://alexandrduckybobrov.github.io/bestiary-import/",
+    "icon": "icon.svg",
+    "popover": "index.html",
     "height": 400,
     "width": 320
   }
