@@ -2,8 +2,9 @@ import OBR, { buildImage } from "@owlbear-rodeo/sdk";
 import { parseMonsterFromTtgUrl, type ParsedMonster } from "./ttgParser";
 
 const RECOMBAT_TOKEN_KEY = "com.toaldo27.recombat/token";
-const STORAGE_KEY = "obr_ttg_saved_monsters_v3";
+const ROOM_BESTIARY_KEY = "com.ttg-import/bestiary";
 
+// Получение реальных размеров картинки для точного DPI
 function getImageDimensions(url: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -18,6 +19,7 @@ function getImageDimensions(url: string): Promise<{ width: number; height: numbe
   });
 }
 
+// Создание существа на сцене с профилем REcombat
 async function spawnMonsterOnScene(monster: ParsedMonster) {
   const { width: imgWidth, height: imgHeight } = await getImageDimensions(monster.tokenUrl);
 
@@ -61,16 +63,26 @@ async function spawnMonsterOnScene(monster: ParsedMonster) {
   OBR.notification.show(`Создан: ${monster.name} (КД ${monster.ac}, ХП ${monster.hp})`);
 }
 
-function loadSavedMonsters(): ParsedMonster[] {
+// Загрузка сохранённого списка существ из комнаты Owlbear Rodeo
+async function loadRoomMonsters(): Promise<ParsedMonster[]> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const metadata = await OBR.room.getMetadata();
+    const list = metadata[ROOM_BESTIARY_KEY];
+    return Array.isArray(list) ? list : [];
   } catch {
     return [];
   }
 }
 
-OBR.onReady(() => {
+// Сохранение списка существ в комнату Owlbear Rodeo
+async function saveRoomMonsters(list: ParsedMonster[]) {
+  await OBR.room.setMetadata({
+    [ROOM_BESTIARY_KEY]: list,
+  });
+}
+
+// Инициализация интерфейса
+OBR.onReady(async () => {
   const app = document.querySelector<HTMLDivElement>("#app")!;
 
   app.innerHTML = `
@@ -108,11 +120,7 @@ OBR.onReady(() => {
   const searchInput = document.getElementById("search-input") as HTMLInputElement;
   const listContainer = document.getElementById("monster-list")!;
 
-  let monsters: ParsedMonster[] = loadSavedMonsters();
-
-  function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(monsters));
-  }
+  let monsters: ParsedMonster[] = await loadRoomMonsters();
 
   function renderList(filter = "") {
     const filtered = monsters.filter((m) =>
@@ -164,10 +172,10 @@ OBR.onReady(() => {
     });
 
     listContainer.querySelectorAll(".del-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-id");
         monsters = monsters.filter((m) => m.id !== id);
-        save();
+        await saveRoomMonsters(monsters);
         renderList(searchInput.value);
       });
     });
@@ -186,7 +194,7 @@ OBR.onReady(() => {
     try {
       const monster = await parseMonsterFromTtgUrl(url);
       monsters = [monster, ...monsters.filter((m) => m.id !== monster.id)];
-      save();
+      await saveRoomMonsters(monsters);
       renderList(searchInput.value);
 
       await spawnMonsterOnScene(monster);
