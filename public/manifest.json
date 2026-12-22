@@ -1,12 +1,13 @@
 {
   "name": "TTG Club Бестиарий",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "manifest_version": 1,
   "action": {
     "title": "Импорт с TTG Club",
     "icon": "/bestiary-import/icon.svg",
-    "popover": "/bestiary-import/index.html?v=5",
+    "popover": "/bestiary-import/index.html?v=6",
     "height": 400,
-    "width": 320
+    "width": 320,
+    "roles": ["GM"]
   }
 }
