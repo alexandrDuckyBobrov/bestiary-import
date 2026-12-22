@@ -1,18 +1,8 @@
 import OBR, { buildImage } from "@owlbear-rodeo/sdk";
 import { parseMonsterFromTtgUrl, type ParsedMonster } from "./ttgParser";
-import defaultBestiary from "./bestiary.json";
 
 const RECOMBAT_TOKEN_KEY = "com.toaldo27.recombat/token";
-const STORAGE_KEY = "obr_ttg_saved_monsters_v2";
-
-const FALLBACK_ICON =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://w3.org" width="256" height="256" viewBox="0 0 256 256">
-      <circle cx="128" cy="128" r="120" fill="#334155" stroke="#94a3b8" stroke-width="12"/>
-      <text x="128" y="148" font-family="sans-serif" font-size="90" font-weight="bold" fill="#f8fafc" text-anchor="middle">NPC</text>
-    </svg>`
-  );
+const STORAGE_KEY = "obr_ttg_saved_monsters_v3";
 
 function getImageDimensions(url: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve) => {
@@ -71,43 +61,13 @@ async function spawnMonsterOnScene(monster: ParsedMonster) {
   OBR.notification.show(`Создан: ${monster.name} (КД ${monster.ac}, ХП ${monster.hp})`);
 }
 
-// Преобразуем встроенный src/bestiary.json в единый формат ParsedMonster
-function getInitialMonsters(): ParsedMonster[] {
-  const savedRaw = localStorage.getItem(STORAGE_KEY);
-  if (savedRaw) {
-    try {
-      const parsed = JSON.parse(savedRaw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    } catch {
-      // Если в storage битые данные — перезапишем стартовым списком
-    }
+function loadSavedMonsters(): ParsedMonster[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
   }
-
-  const initial: ParsedMonster[] = (defaultBestiary as any[]).map((m) => {
-    const dexMod = Math.floor(((m.stats?.dex ?? 10) - 10) / 2);
-    return {
-      id: m.id || crypto.randomUUID(),
-      name: m.name,
-      engName: m.engName || "",
-      hp: m.hp ?? 10,
-      hitDice: m.hitDice || "",
-      ac: m.ac ?? 10,
-      armorType: "",
-      dexMod,
-      initiativeBonus: m.initiativeBonus ?? dexMod,
-      cr: String(m.cr ?? "0"),
-      size: m.size || "Средний",
-      gridSize: m.gridSize ?? (m.size === "Большой" ? 2 : 1),
-      type: m.type || "монстр",
-      speed: m.speed || "30 фт.",
-      stats: m.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-      tokenUrl: m.imageUrl || FALLBACK_ICON,
-      sourceUrl: "",
-    };
-  });
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-  return initial;
 }
 
 OBR.onReady(() => {
@@ -135,7 +95,7 @@ OBR.onReady(() => {
       <input 
         type="text" 
         id="search-input" 
-        placeholder="🔍 Поиск в бестиарии..." 
+        placeholder="🔍 Поиск по сохранённым..." 
         style="width: 100%; padding: 7px; margin-bottom: 10px; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; font-size: 13px;" 
       />
       
@@ -148,7 +108,7 @@ OBR.onReady(() => {
   const searchInput = document.getElementById("search-input") as HTMLInputElement;
   const listContainer = document.getElementById("monster-list")!;
 
-  let monsters: ParsedMonster[] = getInitialMonsters();
+  let monsters: ParsedMonster[] = loadSavedMonsters();
 
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(monsters));
@@ -160,7 +120,7 @@ OBR.onReady(() => {
     );
 
     if (filtered.length === 0) {
-      listContainer.innerHTML = `<div style="color: #94a3b8; font-size: 13px; text-align: center; padding: 20px 0;">Ничего не найдено.</div>`;
+      listContainer.innerHTML = `<div style="color: #94a3b8; font-size: 13px; text-align: center; padding: 20px 0;">Список пуст. Вставьте ссылку с TTG Club выше, чтобы добавить существо.</div>`;
       return;
     }
 
