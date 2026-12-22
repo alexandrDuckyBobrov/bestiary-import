@@ -4,8 +4,8 @@
   "manifest_version": 1,
   "action": {
     "title": "Импорт с TTG Club",
-    "icon": "/bestiary-import/icon.svg",
-    "popover": "/bestiary-import/",
+    "icon": "https://github.com/alexandrDuckyBobrov/bestiary-import/icon.svg",
+    "popover": "https://github.com/alexandrDuckyBobrov/bestiary-import/",
     "height": 400,
     "width": 320
   }
